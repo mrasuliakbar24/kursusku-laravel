@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -61,6 +60,6 @@ Route::get('/courses/{course}/availability', function (int $course) {
 
 // Route CRUD Kursus (Praktikum 10)
 Route::resource('courses', CourseController::class);
-
+// Route Enrollment (Praktikum 12)
 Route::resource('enrollments', EnrollmentController::class)
     ->only(['index', 'create', 'store']);

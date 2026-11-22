@@ -20,7 +20,49 @@
 
     <div class="card shadow-sm border-0">
         <div class="card-body">
+           <form method="GET"
+               action="{{ route('courses.index') }}"
+               class="row g-2 mb-3">
 
+             <div class="col-md-6">
+                 <input
+                    type="search"
+                    name="q"
+                    value="{{ $search }}"
+                    class="form-control"
+                    placeholder="Cari kode atau nama kursus">
+             </div>
+
+             <div class="col-md-3">
+                 <select name="status" class="form-select">
+                     <option value="">Semua status</option>
+
+                     <option value="open" @selected($status === 'open')>
+                         Open
+                     </option>
+
+                     <option value="closed" @selected($status === 'closed')>
+                         Closed
+                     </option>
+
+                     <option value="draft" @selected($status === 'draft')>
+                         Draft
+                     </option>
+                 </select>
+             </div>
+
+             <div class="col-md-3 d-flex gap-2">
+                 <button type="submit" class="btn btn-primary">
+                      Cari
+                 </button>
+
+                 <a href="{{ route('courses.index') }}"
+                    class="btn btn-outline-secondary">
+                     Reset
+                 </a>
+             </div>
+
+            </form>
             <div class="table-responsive">
                 <table class="table table-bordered table-hover align-middle">
                     <thead class="table-light">
@@ -39,7 +81,7 @@
                     <tbody>
                         @forelse ($courses as $course)
                             <tr>
-                                <td>{{ $loop->iteration }}</td>
+                                <td>{{ $courses->firstItem() + $loop->index }}</td>
                                 <td>{{ $course->code }}</td>
                                 <td>{{ $course->name }}</td>
                                 <td>
@@ -89,7 +131,7 @@
                         @empty
                             <tr>
                                 <td colspan="8" class="text-center text-muted py-4">
-                                    Belum ada data kursus.
+                                    Tidak ada kursus yang sesuai pencarian/filter.
                                 </td>
                             </tr>
                         @endforelse
@@ -97,7 +139,9 @@
 
                 </table>
             </div>
-
+            <div class="mt-3">
+                {{ $courses->links() }}
+            </div>
         </div>
     </div>
 
