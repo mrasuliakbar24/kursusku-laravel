@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\EnrollmentController;
 
 // Route Home (Praktikum 7)
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -18,7 +19,7 @@ Route::get('/pendaftaran', function () {
     ];
 
     return view('enrollments.create', compact('courses'));
-})->name('enrollments.create');
+})->name('pendaftaran.create');
 
 // Route Validasi Pendaftaran
 Route::post('/pendaftaran/preview', function (Request $request) {
@@ -60,3 +61,6 @@ Route::get('/courses/{course}/availability', function (int $course) {
 
 // Route CRUD Kursus (Praktikum 10)
 Route::resource('courses', CourseController::class);
+
+Route::resource('enrollments', EnrollmentController::class)
+    ->only(['index', 'create', 'store']);

@@ -1,42 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Pendaftaran Kursus')
+@section('title', 'Form Enrollment')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-3">Pendaftaran Kursus</h1>
-                <p class="text-secondary">Pilih kursus. Jumlah kursi akan dicek tanpa reload halaman.</p>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
 
-                <form method="POST" action="{{ route('enrollments.preview') }}">
-                    @csrf
-                    <div class="mb-3">
-                        <label for="name" class="form-label">Nama</label>
-                        <input type="text" id="name" name="name" value="{{ old('name') }}" class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="course_id" class="form-label">Pilih Kursus</label>
-                        <select id="course_id" name="course_id" class="form-select" data-availability-template="{{ route('courses.availability', ['course' => '__COURSE__']) }}" required>
-                            <option value="">-- pilih kursus</option>
-                            @foreach ($courses as $id => $course)
-                                <option value="{{ $id }}" @selected(old('course_id') == $id)>
-                                    {{ $course['name'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div id="availability" class="alert alert-secondary">
-                        Pilih kursus untuk melihat sisa kursi.
-                    </div>
+                    <h1 class="h3 mb-3">Form Pendaftaran Kursus</h1>
+                    <p class="text-secondary">
+                        Pilih peserta dan kursus yang ingin diikuti.
+                    </p>
 
                     @if ($errors->any())
                         <div class="alert alert-danger">
@@ -48,8 +24,56 @@
                         </div>
                     @endif
 
-                    <button class="btn btn-primary" type="submit">Kirim Pendaftaran</button>
-                </form>
+                    <form method="POST" action="{{ route('enrollments.store') }}">
+                        @csrf
+
+                        <div class="mb-3">
+                            <label for="participant_id" class="form-label">
+                                Nama Peserta
+                            </label>
+
+                            <select name="participant_id" id="participant_id"
+                                class="form-select" required>
+                                <option value="">-- Pilih Peserta --</option>
+
+                                @foreach ($participants as $participant)
+                                    <option value="{{ $participant->id }}"
+                                        @selected(old('participant_id') == $participant->id)>
+                                        {{ $participant->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="course_id" class="form-label">
+                                Pilih Kursus
+                            </label>
+
+                            <select name="course_id" id="course_id"
+                                class="form-select" required>
+                                <option value="">-- Pilih Kursus --</option>
+
+                                @foreach ($courses as $course)
+                                    <option value="{{ $course->id }}"
+                                        @selected(old('course_id') == $course->id)>
+                                        {{ $course->code }} - {{ $course->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Daftarkan Peserta
+                        </button>
+
+                        <a href="{{ route('enrollments.index') }}"
+                            class="btn btn-outline-secondary">
+                            Kembali
+                        </a>
+                    </form>
+
+                </div>
             </div>
         </div>
     </div>
