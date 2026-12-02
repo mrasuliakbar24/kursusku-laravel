@@ -544,3 +544,19 @@ code {
         align-items: flex-start;
     }
 }
+
+/* Kepala tabel Data Peserta - seragam dengan Enrollment */
+.table-peserta th {
+    background-color: #f8f9fa !important;
+    color: #4a1026 !important;
+    font-weight: 700 !important;
+    border: 1px solid #dee2e6 !important;
+    padding: 12px 10px;
+    vertical-align: middle;
+}
+
+/* Garis tabel peserta */
+.table-peserta td {
+    border: 1px solid #dee2e6;
+    vertical-align: middle;
+}

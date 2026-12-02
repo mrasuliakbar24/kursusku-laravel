@@ -1,72 +1,39 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\ParticipantController;
+use App\Http\Controllers\PublicRegistrationController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
 
-// Route Home (Praktikum 7)
+// Halaman utama
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Route Pendaftaran (Praktikum 9)
-Route::get('/pendaftaran', function () {
-    $courses = [
-        1 => ['name' => 'Web Dasar'],
-        2 => ['name' => 'PHP Dasar'],
-        3 => ['name' => 'Laravel Dasar'],
-    ];
+// Pendaftaran publik tanpa login
+Route::get('/pendaftaran', [PublicRegistrationController::class, 'create'])
+    ->name('public-registration.create');
 
-    return view('enrollments.create', compact('courses'));
-})->name('pendaftaran.create');
+Route::post('/pendaftaran', [PublicRegistrationController::class, 'store'])
+    ->name('public-registration.store');
 
-// Route Validasi Pendaftaran
-Route::post('/pendaftaran/preview', function (Request $request) {
-    $data = $request->validate([
-        'name' => ['required', 'string', 'min:3', 'max:100'],
-        'email' => ['required', 'email'],
-        'course_id' => ['required', 'integer', 'in:1,2,3'],
+// Ketersediaan kursus
+Route::get('/courses/{course}/availability', function (
+    \App\Models\Course $course
+) {
+    return response()->json([
+        'course' => $course->name,
+        'remaining' => max(
+            0,
+            $course->quota - $course->enrollments()->count()
+        ),
+        'status' => $course->status,
     ]);
-
-    return back()
-        ->with('success', 'Form lolos validasi. Database akan ditambahkan pada pertemuan berikutnya.')
-        ->withInput();
-})->name('enrollments.preview');
-
-// Route Ketersediaan Kursi Ajax
-Route::get('/courses/{course}/availability', function (int $course) {
-    $availability = [
-        1 => [
-            'course' => 'Web Dasar',
-            'remaining' => 12,
-            'status' => 'open',
-        ],
-        2 => [
-            'course' => 'PHP Dasar',
-            'remaining' => 8,
-            'status' => 'open',
-        ],
-        3 => [
-            'course' => 'Laravel Dasar',
-            'remaining' => 4,
-            'status' => 'open',
-        ],
-    ];
-
-    abort_unless(isset($availability[$course]), 404);
-
-    return response()->json($availability[$course]);
 })->name('courses.availability');
 
-// Route CRUD Kursus (Praktikum 10)
-Route::resource('courses', CourseController::class);
-
-// Route Enrollment (Praktikum 12)
-Route::resource('enrollments', EnrollmentController::class)
-    ->only(['index', 'create', 'store']);
-
-    // Route Authentication UAS
+// Login
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
@@ -75,15 +42,7 @@ Route::middleware('guest')->group(function () {
         ->name('login.process');
 });
 
-// Route yang membutuhkan login
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [AuthController::class, 'profile'])
-        ->name('profile');
-
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
-});
-
+// Lupa dan reset password
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])
     ->middleware('guest')
     ->name('password.request');
@@ -99,3 +58,49 @@ Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])
     ->middleware('guest')
     ->name('password.update');
+
+// Semua pengguna yang sudah login
+Route::middleware('auth')->group(function () {
+
+    Route::get('/profile', [AuthController::class, 'profile'])
+        ->name('profile');
+
+    Route::put('/profile', [AuthController::class, 'updateProfile'])
+        ->name('profile.update');
+
+    Route::put('/profile/password', [AuthController::class, 'updatePassword'])
+        ->name('profile.password.update');
+        
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
+    
+    // Fitur Admin dan Operator
+    Route::middleware('role:admin,operator')->group(function () {
+
+        // Kursus: lihat, tambah, detail, edit, dan update
+        Route::resource('courses', CourseController::class)
+            ->except(['destroy']);
+
+        // Peserta: lihat, tambah, detail, edit, dan update
+        Route::resource('participants', ParticipantController::class)
+            ->except(['destroy']);
+
+        // Enrollment untuk petugas
+        Route::resource('enrollments', EnrollmentController::class)
+            ->only(['index', 'create', 'store']);
+    });
+
+    // Khusus Admin: hapus kursus dan peserta
+    Route::middleware('role:admin')->group(function () {
+
+        Route::resource('users', UserController::class)
+            ->except(['show']);
+
+        Route::delete('/courses/{course}', [CourseController::class, 'destroy'])
+            ->name('courses.destroy');
+
+        Route::delete('/participants/{participant}', [ParticipantController::class, 'destroy'])
+            ->name('participants.destroy');
+
+    });
+});
