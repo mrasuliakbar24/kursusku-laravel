@@ -28,24 +28,25 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('courses.create') }}">
-                        Tambah Kursus
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('enrollments.create') }}">
-                        Pendaftaran
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('enrollments.index') }}">
-                        Data Pendaftaran
-                     </a>
-                  </li>
-
                 @auth
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('courses.create') }}">
+                            Tambah Kursus
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('enrollments.create') }}">
+                            Pendaftaran
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('enrollments.index') }}">
+                            Data Pendaftaran
+                        </a>
+                    </li>
+
                     <li class="nav-item">
                         <a class="nav-link" href="{{ route('profile') }}">
                             Profil
